@@ -56,9 +56,8 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
-    env:
-      # Job-level so step `if:` conditions can skip Discord when the secret is not set.
-      DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+    outputs:
+      page_url: ${{ steps.deployment.outputs.page_url }}
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -67,20 +66,47 @@ jobs:
         id: deployment
         uses: actions/deploy-pages@v4
 
-      - name: Notify Discord (deployed)
-        if: success() && env.DISCORD_WEBHOOK_URL != ''
-        run: |
-          curl -s -X POST "$DISCORD_WEBHOOK_URL" \
-            -H "Content-Type: application/json" \
-            -d "{\"embeds\":[{\"title\":\"🚀 Demo deployed — markdown-utils\",\"description\":\"GitHub Pages updated successfully.\",\"color\":3066993,\"fields\":[{\"name\":\"URL\",\"value\":\"${{ steps.deployment.outputs.page_url }}\",\"inline\":false},{\"name\":\"Commit\",\"value\":\"[${{ github.sha }}](https://github.com/${{ github.repository }}/commit/${{ github.sha }})\",\"inline\":true},{\"name\":\"Actor\",\"value\":\"${{ github.actor }}\",\"inline\":true}]}]}"
-        env:
-          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
 
-      - name: Notify Discord (failed)
-        if: failure() && env.DISCORD_WEBHOOK_URL != ''
-        run: |
-          curl -s -X POST "$DISCORD_WEBHOOK_URL" \
-            -H "Content-Type: application/json" \
-            -d "{\"embeds\":[{\"title\":\"❌ Deploy failed — markdown-utils\",\"description\":\"GitHub Pages deployment failed. Check the logs.\",\"color\":15158332,\"fields\":[{\"name\":\"Commit\",\"value\":\"[${{ github.sha }}](https://github.com/${{ github.repository }}/commit/${{ github.sha }})\",\"inline\":true},{\"name\":\"Actor\",\"value\":\"${{ github.actor }}\",\"inline\":true}]}]}"
+  # Reports every outcome, including a failed build (when the deploy job never starts).
+  notify:
+    needs: [build, deploy]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Notify Discord
+        shell: bash
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          BUILD_RESULT: ${{ needs.build.result }}
+          DEPLOY_RESULT: ${{ needs.deploy.result }}
+          PAGE_URL: ${{ needs.deploy.outputs.page_url }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}/attempts/${{ github.run_attempt }}
+          COMMIT_URL: ${{ github.server_url }}/${{ github.repository }}/commit/${{ github.sha }}
+          REPO_NAME: ${{ github.event.repository.name }}
+        run: |
+          if [ -z "$DISCORD_WEBHOOK_URL" ]; then
+            echo "::warning::DISCORD_WEBHOOK_URL secret is not set, no Discord notification sent."
+            exit 0
+          fi
+          if [ "$DEPLOY_RESULT" = "success" ]; then
+            TITLE="🚀 Demo deployed — $REPO_NAME"; COLOR=3066993
+            DESC="GitHub Pages updated: ${PAGE_URL:-https://alisafari-it.github.io/$REPO_NAME/}"
+          else
+            TITLE="❌ Deploy failed — $REPO_NAME"; COLOR=15158332
+            if [ "$BUILD_RESULT" != "success" ]; then
+              DESC="The **build** job ended with **$BUILD_RESULT** (install, package build or demo build). Open the run logs for the error."
+            else
+              DESC="The build passed, but the **deploy to GitHub Pages** job ended with **$DEPLOY_RESULT**. Open the run logs for the error."
+            fi
+          fi
+          jq -n --arg title "$TITLE" --arg desc "$DESC" --argjson color "$COLOR" \
+            --arg run "$RUN_URL" --arg commit "$COMMIT_URL" --arg sha "${GITHUB_SHA:0:7}" --arg actor "$GITHUB_ACTOR" \
+            '{embeds: [{title: $title, description: $desc, color: $color, url: $run,
+              fields: [
+                {name: "Run", value: "[logs](\($run))", inline: true},
+                {name: "Commit", value: "[\($sha)](\($commit))", inline: true},
+                {name: "Actor", value: $actor, inline: true}
+              ]}]}' > "$RUNNER_TEMP/discord.json"
+          curl -sS --fail-with-body -X POST "$DISCORD_WEBHOOK_URL" \
+            -H "Content-Type: application/json" --data @"$RUNNER_TEMP/discord.json" \
+            || echo "::warning::Discord notification could not be sent."
