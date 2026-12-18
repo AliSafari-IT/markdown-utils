@@ -1,6 +1,6 @@
 {
   "name": "@asafarim/markdown-utils",
-  "version": "1.3.3",
+  "version": "1.4.0",
   "description": "Utility functions for markdown processing, metadata extraction, and content parsing",
   "main": "dist/index.js",
   "module": "dist/index.mjs",
@@ -14,21 +14,21 @@
   },
   "files": [
     "dist",
-    "demo",
     "README.md",
     "LICENSE"
   ],
   "scripts": {
     "build": "tsup",
     "dev": "tsup --watch",
-    "test": "vitest",
+    "test": "vitest run",
     "test:watch": "vitest --watch",
     "test:coverage": "vitest --coverage",
     "lint": "eslint src --ext .ts,.tsx",
     "lint:fix": "eslint src --ext .ts,.tsx --fix",
     "type-check": "tsc --noEmit",
     "clean": "rimraf dist",
-    "prepublishOnly": "npm run clean && npm run build"
+    "prepublishOnly": "npm run clean && npm run build",
+    "demo": "pnpm --filter markdown-utils-demo run dev"
   },
   "keywords": [
     "markdown",

@@ -17,7 +17,8 @@ A comprehensive collection of utility functions for markdown processing, metadat
 - **📦 Multiple Formats** - ESM and CommonJS support
 
 -----
-• 👉 View live demo at: [@asafarim/markdown-utils Demo](https://alisafari-it.github.io/markdown-utils/)
+• 👉 Live demo, animated getting-started guide and playground: [alisafari-it.github.io/markdown-utils](https://alisafari-it.github.io/markdown-utils/)
+• 🗺️ Roadmap: [alisafari-it.github.io/markdown-utils/#roadmap](https://alisafari-it.github.io/markdown-utils/#roadmap)
 -----
 
 
@@ -244,6 +245,25 @@ pnpm build
 pnpm lint
 ```
 
+## 🗺️ Roadmap
+
+The next milestone, [v1.5.0 — Content Pipeline](https://github.com/AliSafari-IT/markdown-utils/milestone/1), is tracked in six issues:
+
+1. [Front matter–aware parsing](https://github.com/AliSafari-IT/markdown-utils/issues/1)
+2. [Table of contents builder](https://github.com/AliSafari-IT/markdown-utils/issues/2)
+3. [Precise link and image extraction](https://github.com/AliSafari-IT/markdown-utils/issues/3)
+4. [Safer, richer HTML rendering](https://github.com/AliSafari-IT/markdown-utils/issues/4)
+5. [MDX support and content collections](https://github.com/AliSafari-IT/markdown-utils/issues/5)
+6. [CLI for CI checks](https://github.com/AliSafari-IT/markdown-utils/issues/6)
+
+## 🚢 Releases
+
+Releases are automated with GitHub Actions:
+
+- **Publish** (`.github/workflows/publish.yml`): on every push to `main`, if the `version` in `package.json` is not on npm yet, the package is tested, built, published with provenance, and tagged as a `vX.Y.Z` GitHub release. To release, bump the version (`pnpm version minor --no-git-tag-version`) and merge to `main`. Requires the `NPM_TOKEN` repository secret.
+- **Deploy** (`.github/workflows/deploy.yml`): every push to `main` rebuilds the demo and deploys it to GitHub Pages.
+- **CI** (`.github/workflows/ci.yml`): type-check, build, test and demo build on Linux, Windows and macOS for every pull request.
+
 ## 🤝 Contributing
 
 Contributions are welcome! Please feel free to submit a Pull Request. For major changes, please open an issue first to discuss what you would like to change.
@@ -267,8 +287,8 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 ## 📞 Support
 
 - 📧 Email: asafarim@gmail.com
-- 🐛 Issues: [GitHub Issues](https://github.com/AliSafari-IT/asafarim/issues)
-- 💬 Discussions: [GitHub Discussions](https://github.com/AliSafari-IT/asafarim/discussions)
+- 🐛 Issues: [GitHub Issues](https://github.com/AliSafari-IT/markdown-utils/issues)
+- 💬 Discussions: [GitHub Discussions](https://github.com/AliSafari-IT/markdown-utils/discussions)
 
 ---
 
