@@ -1,6 +1,6 @@
 {
   "name": "markdown-utils-demo",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "description": "Demo application showcasing the @asafarim/markdown-utils package",
   "private": true,
   "type": "module",
